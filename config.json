@@ -1,0 +1,100 @@
+{
+  "platforms": {
+    "ggpoker": {
+      "window_title_contains": ": Buy-in ",
+      "keybindings": {
+        "fold": "f1",
+        "call": "f2",
+        "check": "f2",
+        "raise": "f3",
+        "all_in": "ctrl+a",
+        "fold_in_advance": "ctrl+shift+f",
+        "bet_field_focus": "ctrl+b"
+      }
+    },
+    "pokerstars": {
+      "window_title_contains": "PokerStars",
+      "keybindings": {
+        "fold": "f1",
+        "call": "f2",
+        "check": "f3",
+        "raise": "f4",
+        "all_in": "f5",
+        "fold_in_advance": "f6",
+        "bet_field_focus": "f7"
+      }
+    },
+    "unibet": {
+      "window_title_contains": "Texas Hold'em",
+      "keybindings": {
+        "fold": "f1",
+        "call": "f2",
+        "check": "f2",
+        "raise": "f3",
+        "all_in": "ctrl+5",
+        "fold_in_advance": "f1",
+        "bet_field_focus": "ctrl+7"
+      }
+    },
+    "coinpoker": {
+      "window_title_contains": "CoinPoker",
+      "keybindings": {
+        "fold": "f1",
+        "call": "f2",
+        "check": "f2",
+        "raise": "f3",
+        "all_in": "ctrl+f3",
+        "fold_in_advance": "ctrl+f1",
+        "bet_field_focus": "f4"
+      }
+    },
+    "tableninja": {
+      "window_title_contains": "TableNinja",
+      "keybindings": {
+        "back": "f5",
+        "next": "f6"
+      }
+    }
+  },
+  "voice_commands": {
+    "fold": ["fold", "pa", "pass"],
+    "call": ["call"],
+    "check": ["check"],
+    "raise": ["raise", "raise to"],
+    "all_in": ["all in", "shove", "push"],
+    "fold_in_advance": ["fold in advance", "auto fold", "pre fold", "auto", "advance"],
+    "next": ["next","yep", "proxima", "jup", "cycle", "cy", "right"],
+    "back": ["back", "last", "left"]
+  },
+  "settings": {
+    "confidence_threshold": 0.82,
+    "vosk_model_path": "model",
+    "recognition": {
+      "blocksize_samples": 1100,
+      "partial_confirmations_required": 2,
+      "queue_max_blocks": 5,
+      "drop_oldest_on_overflow": true,
+      "post_trigger_suppress_ms": 350,
+      "partial_min_chars": 3,
+      "partial_exact_phrase": true,
+      "latency_debug": false
+    },
+    "audio_preprocessing": {
+      "filter_lowcut": 300.0,
+      "filter_highcut": 3000.0,
+      "filter_order": 4,
+      "noise_gate_threshold_rms": 50.0,
+      "normalize_target_peak": 20000.0
+    },
+    "hum_detector": {
+      "enabled": false,
+      "action": "next",
+      "min_duration": 0.1,
+      "max_duration": 1.0,
+      "cooldown": 0.5,
+      "rms_threshold": 100,
+      "rms_max": 1000,
+      "debug": false
+    }
+  }
+}
