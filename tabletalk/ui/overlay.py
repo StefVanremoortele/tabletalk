@@ -72,7 +72,7 @@ class NullOverlayRenderer:
 class TkOverlayRenderer:
     """Bottom-left translucent rounded text bubble rendered via Tkinter."""
 
-    def __init__(self, bottom_margin: int = 24, left_margin: int = 24):
+    def __init__(self, bottom_margin: int = 40, left_margin: int = 12):
         import tkinter as tk
         import tkinter.font as tkfont
 
@@ -102,6 +102,7 @@ class TkOverlayRenderer:
         self._root.withdraw()
 
     def show(self, text: str, opacity: float) -> None:
+        text = text.upper()
         padx = 18
         pady = 10
         radius = 14
@@ -112,12 +113,12 @@ class TkOverlayRenderer:
 
         self._canvas.configure(width=width, height=height)
         self._canvas.delete("all")
-        self._draw_rounded_rect(0, 0, width, height, radius, fill="#111111")
+        self._draw_rounded_rect(0, 0, width, height, radius, fill="#ffffff")
         self._canvas.create_text(
             width / 2,
             height / 2,
             text=text,
-            fill="#f8fafc",
+            fill="#000000",
             font=self._font,
         )
         self._root.update()
