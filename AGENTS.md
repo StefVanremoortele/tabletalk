@@ -6,6 +6,10 @@ Auto-generated from all feature plans. Last updated: 2026-02-19
 - JSON config file (`C:\Users\clydez\source\repos\tabletalk\config.json`) (001-voice-keystroke-mapping)
 - Python 3.x + `vosk`, `sounddevice`, `numpy`, `scipy` (001-voice-keystroke-mapping)
 - JSON file at `C:\Users\clydez\source\repos\tabletalk\config.json` + in-memory runtime state (001-voice-keystroke-mapping)
+- Python 3.x + `vosk`, `sounddevice`, `numpy`, `scipy`, Python standard GUI toolkit (Tkinter) (001-playground-audio-gui)
+- In-memory session state only for live UI diagnostics; existing `C:\Users\clydez\source\repos\tabletalk\config.json` remains unchanged (001-playground-audio-gui)
+- Python 3.x + `vosk`, `sounddevice`, `numpy`, `scipy`, Tkinter (001-fix-feed-pause)
+- In-memory session/feed state during runtime; existing `C:\Users\clydez\source\repos\tabletalk\config.json` remains unchanged (001-fix-feed-pause)
 
 - Python 3.x + vosk, sounddevice, numpy, scipy (001-voice-keystroke-mapping)
 
@@ -25,10 +29,10 @@ cd src; pytest; ruff check .
 Python 3.x: Follow standard conventions
 
 ## Recent Changes
+- 001-fix-feed-pause: Added Python 3.x + `vosk`, `sounddevice`, `numpy`, `scipy`, Tkinter
+- 001-playground-audio-gui: Added Python 3.x + `vosk`, `sounddevice`, `numpy`, `scipy`, Python standard GUI toolkit (Tkinter)
 - 001-voice-keystroke-mapping: Added Python 3.x + `vosk`, `sounddevice`, `numpy`, `scipy`
-- 001-voice-keystroke-mapping: Added Python 3.x + vosk, sounddevice, numpy, scipy
 
-- 001-voice-keystroke-mapping: Added Python 3.x + vosk, sounddevice, numpy, scipy
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->

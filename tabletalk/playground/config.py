@@ -7,6 +7,11 @@ from __future__ import annotations
 import json
 from typing import Any
 
+GUI_REFRESH_MS = 250
+GUI_FEED_LIMIT = 200
+METER_SMOOTHING_ALPHA = 0.28
+INPUT_TIMEOUT_SEC = 2.0
+
 
 def load_config(path: str) -> dict:
     with open(path, "r") as f:

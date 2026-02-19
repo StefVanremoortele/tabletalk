@@ -1,0 +1,156 @@
+openapi: 3.0.3
+info:
+  title: TableTalk Playground Monitoring Contract
+  version: 1.0.0
+  description: >-
+    Local design contract for playground monitoring state used by the GUI.
+    This artifact documents expected payloads and control actions and does not
+    require a networked deployment.
+servers:
+  - url: http://localhost/local-design
+paths:
+  /playground/session:
+    get:
+      summary: Get current monitoring session state
+      operationId: getMonitoringSession
+      responses:
+        '200':
+          description: Monitoring session snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitoringSession'
+  /playground/metrics/hum:
+    get:
+      summary: Get most recent hum gauge value
+      operationId: getHumLevel
+      responses:
+        '200':
+          description: Latest hum level
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumLevelReading'
+  /playground/metrics/microphone:
+    get:
+      summary: Get most recent microphone level
+      operationId: getMicrophoneLevel
+      responses:
+        '200':
+          description: Latest microphone level
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MicrophoneLevelReading'
+  /playground/captured-words:
+    get:
+      summary: List captured words in chronological order
+      operationId: listCapturedWords
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+          required: false
+          description: Maximum entries to return; defaults to 200.
+      responses:
+        '200':
+          description: Captured word feed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [entries]
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CapturedWordEntry'
+  /playground/session/status:
+    put:
+      summary: Update session state for pause/degraded handling
+      operationId: updateMonitoringStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [starting, running, degraded, stopped]
+      responses:
+        '200':
+          description: Updated session state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitoringSession'
+components:
+  schemas:
+    MonitoringSession:
+      type: object
+      required: [session_id, status, started_at, last_update_at, input_available]
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+          enum: [starting, running, degraded, stopped]
+        started_at:
+          type: string
+          format: date-time
+        last_update_at:
+          type: string
+          format: date-time
+        input_available:
+          type: boolean
+    HumLevelReading:
+      type: object
+      required: [reading_id, session_id, value, captured_at]
+      properties:
+        reading_id:
+          type: string
+        session_id:
+          type: string
+        value:
+          type: number
+        captured_at:
+          type: string
+          format: date-time
+    MicrophoneLevelReading:
+      type: object
+      required: [reading_id, session_id, value, captured_at]
+      properties:
+        reading_id:
+          type: string
+        session_id:
+          type: string
+        value:
+          type: number
+        captured_at:
+          type: string
+          format: date-time
+    CapturedWordEntry:
+      type: object
+      required: [entry_id, session_id, word, source_timestamp, received_at, sequence]
+      properties:
+        entry_id:
+          type: string
+        session_id:
+          type: string
+        word:
+          type: string
+        source_timestamp:
+          type: string
+          format: date-time
+        received_at:
+          type: string
+          format: date-time
+        sequence:
+          type: integer
+          minimum: 1

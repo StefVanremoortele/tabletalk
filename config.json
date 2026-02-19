@@ -57,14 +57,47 @@
     }
   },
   "voice_commands": {
-    "fold": ["fold", "pa", "pass"],
-    "call": ["call"],
-    "check": ["check"],
-    "raise": ["raise", "raise to"],
-    "all_in": ["all in", "shove", "push"],
-    "fold_in_advance": ["fold in advance", "auto fold", "pre fold", "auto", "advance"],
-    "next": ["next","yep", "proxima", "jup", "cycle", "cy", "right"],
-    "back": ["back", "last", "left"]
+    "fold": [
+      "fold",
+      "pa",
+      "pass"
+    ],
+    "call": [
+      "call"
+    ],
+    "check": [
+      "check"
+    ],
+    "raise": [
+      "raise",
+      "raise to"
+    ],
+    "all_in": [
+      "all in",
+      "shove",
+      "push"
+    ],
+    "fold_in_advance": [
+      "fold in advance",
+      "auto fold",
+      "pre fold",
+      "auto",
+      "advance"
+    ],
+    "next": [
+      "next",
+      "yep",
+      "proxima",
+      "jup",
+      "cycle",
+      "cy",
+      "right"
+    ],
+    "back": [
+      "back",
+      "last",
+      "left"
+    ]
   },
   "settings": {
     "confidence_threshold": 0.82,

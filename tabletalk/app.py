@@ -5,6 +5,7 @@ app.py - Application entrypoint wiring.
 from __future__ import annotations
 
 from tabletalk.config.loader import load_config
+from tabletalk.playground.controller import run_playground
 from tabletalk.recognition.engine import VoiceEngine
 from tabletalk.routing.command_router import CommandRouter
 
@@ -62,3 +63,7 @@ def run_main(config_path: str) -> None:
         print("\n\nShutting down TableNinja. Good luck at the tables!")
         router.set_paused(True)
         engine.stop()
+
+
+def run_playground_mode(config_path: str) -> None:
+    run_playground(config_path)

@@ -6,9 +6,8 @@ from __future__ import annotations
 
 import argparse
 
-from tabletalk.app import run_main
+from tabletalk.app import run_main, run_playground_mode
 from tabletalk.config.loader import get_config_path
-from tabletalk.playground.controller import run_playground
 
 
 def parse_args() -> argparse.Namespace:
@@ -25,6 +24,6 @@ def main() -> None:
     args = parse_args()
     config_path = get_config_path()
     if args.playground:
-        run_playground(config_path)
+        run_playground_mode(config_path)
         return
     run_main(config_path)
