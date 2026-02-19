@@ -47,6 +47,7 @@ class VoiceEngine:
         on_final: Callable[[dict], None] | None = None,
         on_hum: Callable[[dict], None] | None = None,
         on_audio_level: Callable[[dict], None] | None = None,
+        on_recognized_words: Callable[[dict], None] | None = None,
         on_state_change: Callable[[dict], None] | None = None,
         sample_rate: int = 16000,
         settings: dict | None = None,
@@ -62,6 +63,7 @@ class VoiceEngine:
         self._on_final_result = on_final
         self._on_hum_event = on_hum
         self._on_audio_level = on_audio_level
+        self._on_recognized_words = on_recognized_words
         self._on_state_change = on_state_change
         self.sample_rate = sample_rate
         blocksize = int(rec_cfg.get("blocksize_samples", 1600))
@@ -94,6 +96,7 @@ class VoiceEngine:
         self._partial_confirm_count: int = 0
         self._last_partial_text: str = ""
         self._paused = False
+        self._recognized_event_seq = 0
 
         # Build a flat lookup: phrase -> action
         self._phrase_to_action: dict[str, str] = {}
@@ -304,6 +307,20 @@ class VoiceEngine:
                     "matched_action": cmd.action if cmd else None,
                 }
             )
+        if self._on_recognized_words:
+            words = [token.strip().lower() for token in text.split() if token.strip()]
+            if words:
+                self._recognized_event_seq += 1
+                self._on_recognized_words(
+                    {
+                        "event_id": f"evt-{self._recognized_event_seq}",
+                        "sequence": self._recognized_event_seq,
+                        "timestamp": time.time(),
+                        "words": words,
+                        "text": text,
+                        "matched_action": cmd.action if cmd else None,
+                    }
+                )
         if avg_conf is not None and avg_conf < self.confidence_threshold:
             if self._latency_debug:
                 print(

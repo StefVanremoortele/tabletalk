@@ -1,0 +1,143 @@
+openapi: 3.0.3
+info:
+  title: TableTalk Playground Feed/Pause Contract
+  version: 1.0.0
+  description: >-
+    Local design contract for feed de-duplication and pause/resume state behavior.
+    This specification documents expected local interfaces and does not require
+    network deployment.
+servers:
+  - url: http://localhost/local-design
+paths:
+  /playground/session:
+    get:
+      summary: Get current playground session state
+      operationId: getPlaygroundSessionState
+      responses:
+        '200':
+          description: Current session state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaygroundSessionState'
+  /playground/session/pause:
+    post:
+      summary: Pause recognition-driven feed updates
+      operationId: pausePlaygroundSession
+      responses:
+        '200':
+          description: Session state after pause
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaygroundSessionState'
+  /playground/session/resume:
+    post:
+      summary: Resume recognition-driven feed updates
+      operationId: resumePlaygroundSession
+      responses:
+        '200':
+          description: Session state after resume
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaygroundSessionState'
+  /playground/feed:
+    get:
+      summary: Get captured feed entries in chronological order
+      operationId: listCapturedFeedEntries
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: Captured feed entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [entries]
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CapturedFeedEntry'
+  /playground/recognitions:
+    post:
+      summary: Submit finalized recognition event for feed processing
+      operationId: processRecognitionEventForFeed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecognitionEvent'
+      responses:
+        '200':
+          description: Feed processing result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, reason]
+                properties:
+                  accepted:
+                    type: boolean
+                  reason:
+                    type: string
+components:
+  schemas:
+    PlaygroundSessionState:
+      type: object
+      required: [session_id, status, started_at, last_status_change_at]
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+          enum: [listening, paused]
+        started_at:
+          type: string
+          format: date-time
+        last_status_change_at:
+          type: string
+          format: date-time
+    RecognitionEvent:
+      type: object
+      required: [event_id, session_id, text, captured_at, sequence]
+      properties:
+        event_id:
+          type: string
+        session_id:
+          type: string
+        text:
+          type: string
+        captured_at:
+          type: string
+          format: date-time
+        sequence:
+          type: integer
+          minimum: 1
+    CapturedFeedEntry:
+      type: object
+      required: [entry_id, session_id, event_id, word, sequence, rendered_at]
+      properties:
+        entry_id:
+          type: string
+        session_id:
+          type: string
+        event_id:
+          type: string
+        word:
+          type: string
+        sequence:
+          type: integer
+          minimum: 1
+        rendered_at:
+          type: string
+          format: date-time
