@@ -1,0 +1,229 @@
+openapi: 3.0.3
+info:
+  title: Playground Audio Spectrum and Preprocessing Controls Contract
+  version: 0.2.0
+  description: Contract for playground monitoring, spectrum snapshots, and audio preprocessing settings actions.
+servers:
+  - url: http://localhost/playground
+tags:
+  - name: monitoring
+  - name: audio-preprocessing
+paths:
+  /session:
+    get:
+      tags: [monitoring]
+      summary: Get monitoring session snapshot
+      operationId: getSession
+      responses:
+        '200':
+          description: Current monitoring session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitoringSession'
+  /audio/spectrum:
+    get:
+      tags: [monitoring]
+      summary: Get latest spectrum snapshot
+      operationId: getAudioSpectrum
+      responses:
+        '200':
+          description: Latest spectrum payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpectrumSnapshot'
+  /audio/preprocessing:
+    get:
+      tags: [audio-preprocessing]
+      summary: Get editable preprocessing settings
+      operationId: getAudioPreprocessingSettings
+      responses:
+        '200':
+          description: Current preprocessing settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingSettings'
+    put:
+      tags: [audio-preprocessing]
+      summary: Update preprocessing settings in runtime memory
+      operationId: updateAudioPreprocessingSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AudioPreprocessingSettings'
+      responses:
+        '200':
+          description: Validation result and effective settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingUpdateResponse'
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingValidationResult'
+  /audio/preprocessing/apply:
+    post:
+      tags: [audio-preprocessing]
+      summary: Apply pending preprocessing settings to active session
+      operationId: applyAudioPreprocessingSettings
+      responses:
+        '200':
+          description: Apply succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingValidationResult'
+        '400':
+          description: Apply blocked by validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingValidationResult'
+  /audio/preprocessing/save:
+    post:
+      tags: [audio-preprocessing]
+      summary: Persist preprocessing settings to config file
+      operationId: saveAudioPreprocessingSettings
+      responses:
+        '200':
+          description: Save succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingValidationResult'
+        '400':
+          description: Save blocked by validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioPreprocessingValidationResult'
+components:
+  schemas:
+    MonitoringSession:
+      type: object
+      required: [session_id, status, started_at, last_update_at, input_available]
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+          enum: [starting, listening, paused, degraded, stopped]
+        started_at:
+          type: number
+          format: double
+        last_update_at:
+          type: number
+          format: double
+        input_available:
+          type: boolean
+    SpectrumBand:
+      type: object
+      required: [start_hz, end_hz, energy, normalized_level]
+      properties:
+        start_hz:
+          type: number
+          format: double
+          minimum: 0
+        end_hz:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        energy:
+          type: number
+          format: double
+          minimum: 0
+        normalized_level:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+    SpectrumSnapshot:
+      type: object
+      required: [snapshot_id, session_id, captured_at, signal_state, bands]
+      properties:
+        snapshot_id:
+          type: string
+        session_id:
+          type: string
+        captured_at:
+          type: number
+          format: double
+        signal_state:
+          type: string
+          enum: [active, low_signal, no_signal, degraded]
+        bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpectrumBand'
+    AudioPreprocessingSettings:
+      type: object
+      required:
+        - filter_lowcut
+        - filter_highcut
+        - filter_order
+        - noise_gate_threshold_rms
+        - normalize_target_peak
+      properties:
+        filter_lowcut:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        filter_highcut:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        filter_order:
+          type: integer
+          minimum: 1
+        noise_gate_threshold_rms:
+          type: number
+          format: double
+          minimum: 0
+        normalize_target_peak:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+    ValidationError:
+      type: object
+      required: [field, code, message, blocking]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum: [type_invalid, range_invalid, order_invalid, unknown]
+        message:
+          type: string
+        blocking:
+          type: boolean
+    AudioPreprocessingValidationResult:
+      type: object
+      required: [is_valid, errors, validated_at, source]
+      properties:
+        is_valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+        validated_at:
+          type: number
+          format: double
+        source:
+          type: string
+          enum: [apply, save]
+    AudioPreprocessingUpdateResponse:
+      type: object
+      required: [validation, effective_settings]
+      properties:
+        validation:
+          $ref: '#/components/schemas/AudioPreprocessingValidationResult'
+        effective_settings:
+          $ref: '#/components/schemas/AudioPreprocessingSettings'

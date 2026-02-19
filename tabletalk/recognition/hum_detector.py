@@ -42,6 +42,8 @@ class HumDetector:
         self._total_blocks: int = 0
         self._tracking: bool = False
         self._last_trigger_time: float = 0.0
+        self.last_outcome: str | None = None
+        self.last_cooldown_remaining: float = 0.0
 
         # Block duration (set dynamically from first process() call)
         self._block_duration: float = 0.0
@@ -53,6 +55,8 @@ class HumDetector:
         (silence or loud speech follows), the segment duration is within
         [min_duration, max_duration], and the voicing ratio exceeds the threshold.
         """
+        self.last_outcome = None
+        self.last_cooldown_remaining = 0.0
         samples = np.frombuffer(audio_bytes, dtype=np.int16).astype(np.float64)
 
         # Calculate block duration from sample count
@@ -78,9 +82,11 @@ class HumDetector:
             self._total_blocks += 1
             if self.debug:
                 print(f"[hum] TRACKING voiced_blocks={self._voiced_blocks} total={self._total_blocks}")
+            self.last_outcome = "tracking"
             return False
 
         if not self._tracking:
+            self.last_outcome = "idle"
             return False
 
         # Silence/speech after a hum segment — evaluate using only the
@@ -100,23 +106,29 @@ class HumDetector:
         if voiced_blocks == 0:
             if self.debug:
                 print(f"[hum] REJECTED: no voiced blocks")
+            self.last_outcome = "no_voiced_blocks"
             return False
         if duration < self.min_duration:
             if self.debug:
                 print(f"[hum] REJECTED: too short ({duration:.2f}s < {self.min_duration}s)")
+            self.last_outcome = "too_short"
             return False
         if duration > self.max_duration:
             if self.debug:
                 print(f"[hum] REJECTED: too long ({duration:.2f}s > {self.max_duration}s)")
+            self.last_outcome = "too_long"
             return False
         if ratio < self.voicing_ratio:
             if self.debug:
                 print(f"[hum] REJECTED: voicing ratio too low ({ratio:.2f} < {self.voicing_ratio})")
+            self.last_outcome = "ratio_low"
             return False
 
         # Check cooldown
         now = time.monotonic()
         if now - self._last_trigger_time < self.cooldown:
+            self.last_outcome = "cooldown"
+            self.last_cooldown_remaining = self.cooldown - (now - self._last_trigger_time)
             if self.debug:
                 remaining = self.cooldown - (now - self._last_trigger_time)
                 print(f"[hum] REJECTED: cooldown ({remaining:.1f}s remaining)")
@@ -126,6 +138,7 @@ class HumDetector:
             print(f"[hum] TRIGGERED!")
 
         self._last_trigger_time = now
+        self.last_outcome = "triggered"
         return True
 
     def reset(self):

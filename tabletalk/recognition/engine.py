@@ -474,6 +474,8 @@ class VoiceEngine:
                             "rms": rms,
                             "peak": peak,
                             "noise_gate_open": noise_gate_open,
+                            "raw_audio": raw_data,
+                            "sample_rate": self.sample_rate,
                         }
                     )
                 if self._paused:
@@ -490,6 +492,20 @@ class VoiceEngine:
                                 "timestamp": time.time(),
                                 "detected": True,
                                 "action": self._hum_action,
+                            }
+                        )
+                    elif (
+                        not hum_result
+                        and self._on_hum_event
+                        and self._hum_detector.last_outcome == "cooldown"
+                    ):
+                        self._on_hum_event(
+                            {
+                                "timestamp": time.time(),
+                                "detected": False,
+                                "action": self._hum_action,
+                                "reason": "cooldown active",
+                                "cooldown_remaining": self._hum_detector.last_cooldown_remaining,
                             }
                         )
 

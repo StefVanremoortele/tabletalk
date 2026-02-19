@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: Playground Hum Controls Contract
+  version: 0.1.0
+  description: Contract for playground monitoring and hum detector control interactions.
+servers:
+  - url: http://localhost/playground
+paths:
+  /session:
+    get:
+      summary: Get monitoring session snapshot
+      operationId: getSession
+      responses:
+        '200':
+          description: Current monitoring session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitoringSession'
+  /hum/state:
+    get:
+      summary: Get current hum trigger indicator state
+      operationId: getHumTriggerState
+      responses:
+        '200':
+          description: Current hum trigger state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumTriggerState'
+  /hum/settings:
+    get:
+      summary: Get editable hum detector settings
+      operationId: getHumSettings
+      responses:
+        '200':
+          description: Current settings payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumDetectorSettings'
+    put:
+      summary: Update hum detector settings in runtime memory
+      operationId: updateHumSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HumDetectorSettings'
+      responses:
+        '200':
+          description: Validation result and effective settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumSettingsUpdateResponse'
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumSettingsValidationResult'
+  /hum/settings/apply:
+    post:
+      summary: Apply pending hum detector settings to active session
+      operationId: applyHumSettings
+      responses:
+        '200':
+          description: Apply succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumSettingsValidationResult'
+        '400':
+          description: Apply blocked due to validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumSettingsValidationResult'
+  /hum/settings/save:
+    post:
+      summary: Persist hum detector settings to config file
+      operationId: saveHumSettings
+      responses:
+        '200':
+          description: Save succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumSettingsValidationResult'
+        '400':
+          description: Save blocked due to validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumSettingsValidationResult'
+components:
+  schemas:
+    MonitoringSession:
+      type: object
+      required: [session_id, status, started_at, last_update_at, input_available]
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+          enum: [starting, listening, paused, degraded, stopped]
+        started_at:
+          type: number
+          format: double
+        last_update_at:
+          type: number
+          format: double
+        input_available:
+          type: boolean
+    HumTriggerState:
+      type: object
+      required: [state, would_fire_action, action, last_event_at, session_id]
+      properties:
+        state:
+          type: string
+          enum: [triggered, listening_no_trigger, suppressed_by_cooldown, inactive, degraded]
+        would_fire_action:
+          type: boolean
+        action:
+          type: string
+        last_event_at:
+          type: number
+          format: double
+        reason:
+          type: string
+        session_id:
+          type: string
+    HumDetectorSettings:
+      type: object
+      required:
+        - enabled
+        - action
+        - min_duration
+        - max_duration
+        - cooldown
+        - rms_threshold
+        - rms_max
+        - debug
+      properties:
+        enabled:
+          type: boolean
+        action:
+          type: string
+        min_duration:
+          type: number
+          format: double
+        max_duration:
+          type: number
+          format: double
+        cooldown:
+          type: number
+          format: double
+        rms_threshold:
+          type: number
+          format: double
+        rms_max:
+          type: number
+          format: double
+        debug:
+          type: boolean
+    ValidationError:
+      type: object
+      required: [field, code, message, blocking]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum: [range_order_invalid, type_invalid, unknown]
+        message:
+          type: string
+        blocking:
+          type: boolean
+    HumSettingsValidationResult:
+      type: object
+      required: [is_valid, errors, validated_at, source]
+      properties:
+        is_valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+        validated_at:
+          type: number
+          format: double
+        source:
+          type: string
+          enum: [apply, save]
+    HumSettingsUpdateResponse:
+      type: object
+      required: [validation, effective_settings]
+      properties:
+        validation:
+          $ref: '#/components/schemas/HumSettingsValidationResult'
+        effective_settings:
+          $ref: '#/components/schemas/HumDetectorSettings'

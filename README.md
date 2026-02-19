@@ -55,6 +55,13 @@ python main.py --playground
 `--playground` opens a local GUI monitor by default with:
 - Hum noise gauge
 - Microphone level meter
+- Live spectrum analyzer for low/high frequency energy balance
+- Spectrum signal-state indicator (active, low signal, no signal, degraded)
+- High-visibility hum trigger status indicator (triggered, cooldown, inactive, degraded)
+- Hum detector controls for `enabled`, `action`, `min_duration`, `max_duration`, `cooldown`, `rms_threshold`, `rms_max`, and `debug`
+- Audio preprocessing controls for `filter_lowcut`, `filter_highcut`, `filter_order`, `noise_gate_threshold_rms`, and `normalize_target_peak`
+- Inline validation for invalid preprocessing ranges/orders before apply/save
+- Inline validation for invalid threshold combinations before apply/save
 - Live feed of captured Vosk words (bounded history)
 - One-time feed rendering per captured recognition event (no refresh duplicates)
 - Pause/resume controls that suppress and restore recognition-driven feed updates
