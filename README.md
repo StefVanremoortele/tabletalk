@@ -44,6 +44,14 @@ Edit `config.json` to set the correct keybindings for each poker platform. Place
 python main.py
 ```
 
+### Live Overlay Bubble
+
+Main mode now includes a top-center overlay bubble that:
+- Shows the latest captured word or `hum`
+- Keeps each event visible for 0.5 seconds
+- Fades out automatically
+- Replaces text immediately when a newer event arrives
+
 ### Playground Mode
 
 Run playground mode to test microphone input, monitor Vosk recognition output, and tune hum detection settings without sending keystrokes:

@@ -8,6 +8,7 @@ from tabletalk.config.loader import load_config
 from tabletalk.playground.controller import run_playground
 from tabletalk.recognition.engine import VoiceEngine
 from tabletalk.routing.command_router import CommandRouter
+from tabletalk.ui.overlay import OverlayPresenter
 
 
 def print_banner(config: dict) -> None:
@@ -48,12 +49,37 @@ def run_main(config_path: str) -> None:
 
     router = CommandRouter(config, on_feedback=_on_dispatch_feedback)
     settings = config.get("settings", {})
+    overlay = OverlayPresenter.create_default(logger=lambda msg: print(msg))
+    overlay.start()
+
+    def _on_overlay_event(event: dict) -> None:
+        event_type = str(event.get("event_type", "")).strip().lower()
+        sequence = event.get("sequence")
+        occurred_at = event.get("timestamp")
+        if event_type == "hum":
+            overlay.publish_hum(occurred_at=occurred_at, sequence=sequence)
+            return
+        if event_type == "word":
+            text = str(event.get("display_text", "")).strip()
+            if text:
+                overlay.publish_word(text, occurred_at=occurred_at, sequence=sequence)
+
+    def _on_command_overlay_and_route(cmd) -> None:
+        raw_text = str(getattr(cmd, "raw_text", "")).strip()
+        if raw_text == "[hum]":
+            overlay.publish_hum()
+        elif raw_text:
+            tokens = [w for w in raw_text.split() if w.strip()]
+            if tokens:
+                overlay.publish_word(tokens[-1].strip().lower())
+        router.handle_command(cmd)
 
     engine = VoiceEngine(
         model_path=settings.get("vosk_model_path", "model"),
         voice_commands=config["voice_commands"],
         confidence_threshold=settings.get("confidence_threshold", 9.7),
-        on_command=router.handle_command,
+        on_command=_on_command_overlay_and_route,
+        on_overlay_event=_on_overlay_event,
         settings=settings,
     )
 
@@ -61,8 +87,10 @@ def run_main(config_path: str) -> None:
         engine.start()
     except KeyboardInterrupt:
         print("\n\nShutting down TableNinja. Good luck at the tables!")
+    finally:
         router.set_paused(True)
         engine.stop()
+        overlay.stop()
 
 
 def run_playground_mode(config_path: str) -> None:

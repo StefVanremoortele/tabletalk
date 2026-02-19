@@ -1,0 +1,139 @@
+﻿openapi: 3.0.3
+info:
+  title: Overlay Bubble Control Contract
+  version: 1.0.0
+  description: |
+    Local contract for publishing recognized word/hum events to a single top-center
+    overlay bubble and inspecting active overlay state.
+servers:
+  - url: local://overlay-runtime
+paths:
+  /overlay/events:
+    post:
+      summary: Publish a new overlay event
+      description: Accepts a recognized-word or hum event and immediately updates the visible bubble.
+      operationId: publishOverlayEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OverlayEventRequest'
+      responses:
+        '202':
+          description: Event accepted and applied to overlay state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverlayEventAccepted'
+        '400':
+          description: Invalid event payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /overlay/state:
+    get:
+      summary: Read current overlay display state
+      operationId: getOverlayState
+      responses:
+        '200':
+          description: Current overlay state snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverlayState'
+  /overlay/state/reset:
+    post:
+      summary: Force hide current bubble
+      description: Immediately clears active text and returns the overlay to hidden state.
+      operationId: resetOverlayState
+      responses:
+        '200':
+          description: Overlay reset complete.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverlayState'
+components:
+  schemas:
+    OverlayEventRequest:
+      type: object
+      required:
+        - event_type
+        - display_text
+        - occurred_at
+        - sequence
+      properties:
+        event_type:
+          type: string
+          enum: [word, hum]
+        display_text:
+          type: string
+          minLength: 1
+        occurred_at:
+          type: number
+          description: Unix timestamp (seconds)
+        sequence:
+          type: integer
+          minimum: 1
+    OverlayEventAccepted:
+      type: object
+      required:
+        - event_id
+        - applied_state
+        - hold_until
+      properties:
+        event_id:
+          type: string
+        applied_state:
+          type: string
+          enum: [visible_hold]
+        hold_until:
+          type: number
+          description: Unix timestamp when fade should begin
+    OverlayState:
+      type: object
+      required:
+        - state
+        - anchor_position
+        - opacity
+      properties:
+        state:
+          type: string
+          enum: [hidden, visible_hold, fading]
+        current_text:
+          type: string
+          nullable: true
+        current_event_id:
+          type: string
+          nullable: true
+        display_started_at:
+          type: number
+          nullable: true
+        fade_started_at:
+          type: number
+          nullable: true
+        hold_until:
+          type: number
+          nullable: true
+        fade_until:
+          type: number
+          nullable: true
+        anchor_position:
+          type: string
+          enum: [top_center]
+        opacity:
+          type: number
+          minimum: 0
+          maximum: 1
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

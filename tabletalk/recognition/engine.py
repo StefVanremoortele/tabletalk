@@ -49,6 +49,7 @@ class VoiceEngine:
         on_audio_level: Callable[[dict], None] | None = None,
         on_recognized_words: Callable[[dict], None] | None = None,
         on_state_change: Callable[[dict], None] | None = None,
+        on_overlay_event: Callable[[dict], None] | None = None,
         sample_rate: int = 16000,
         settings: dict | None = None,
     ):
@@ -65,6 +66,7 @@ class VoiceEngine:
         self._on_audio_level = on_audio_level
         self._on_recognized_words = on_recognized_words
         self._on_state_change = on_state_change
+        self._on_overlay_event = on_overlay_event
         self.sample_rate = sample_rate
         blocksize = int(rec_cfg.get("blocksize_samples", 1600))
         self._blocksize_samples = blocksize if blocksize > 0 else 1600
@@ -321,6 +323,15 @@ class VoiceEngine:
                         "matched_action": cmd.action if cmd else None,
                     }
                 )
+                if self._on_overlay_event:
+                    self._on_overlay_event(
+                        {
+                            "event_type": "word",
+                            "display_text": words[-1],
+                            "timestamp": time.time(),
+                            "sequence": self._recognized_event_seq,
+                        }
+                    )
         if avg_conf is not None and avg_conf < self.confidence_threshold:
             if self._latency_debug:
                 print(
@@ -492,6 +503,16 @@ class VoiceEngine:
                                 "timestamp": time.time(),
                                 "detected": True,
                                 "action": self._hum_action,
+                            }
+                        )
+                    if hum_result and self._on_overlay_event:
+                        self._recognized_event_seq += 1
+                        self._on_overlay_event(
+                            {
+                                "event_type": "hum",
+                                "display_text": "hum",
+                                "timestamp": time.time(),
+                                "sequence": self._recognized_event_seq,
                             }
                         )
                     elif (
