@@ -1,0 +1,1 @@
+prefix_rule(pattern=["git", "config", "--global", "--add", "safe.directory"], decision="allow")

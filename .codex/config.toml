@@ -1,0 +1,5 @@
+[projects.'\\?\C:\Users\clydez\source\repos\tabletalk']
+trust_level = "trusted"
+
+[windows]
+sandbox = "elevated"

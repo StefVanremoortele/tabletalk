@@ -8,3 +8,11 @@ venv/
 env/
 
 .claude/
+dist/
+*.egg-info/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

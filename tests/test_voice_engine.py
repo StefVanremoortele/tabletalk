@@ -3,7 +3,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from voice_engine import VoiceEngine
+from tabletalk.recognition.engine import VoiceEngine
 
 
 class DummyRecognizer:
@@ -49,8 +49,8 @@ class VoiceEngineTests(unittest.TestCase):
             "next": ["next"],
         }
 
-        with patch("voice_engine.Model", return_value=object()), patch(
-            "voice_engine.KaldiRecognizer", DummyRecognizer
+        with patch("tabletalk.recognition.engine.Model", return_value=object()), patch(
+            "tabletalk.recognition.engine.KaldiRecognizer", DummyRecognizer
         ):
             return VoiceEngine(
                 model_path="model",

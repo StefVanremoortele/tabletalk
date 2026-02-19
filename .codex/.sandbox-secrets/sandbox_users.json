@@ -1,0 +1,11 @@
+{
+  "version": 5,
+  "offline": {
+    "username": "CodexSandboxOffline",
+    "password": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAgh7q04d8d0KR57BBvtq/PwQAAAACAAAAAAAQZgAAAAEAACAAAAAc6dYDTtqssffv1/7Mxg7mawPR/P33yVeOG5T1Hwyi1AAAAAAOgAAAAAIAACAAAAChOeZGUVFDP+B5ze4qBgxoIX+RJVwi66Y7eR49YGOWliAAAACFFI0y4xYn/ltncPGbDA407POBsxIUzb0GlRfMLagrl0AAAAAB5zcdsoLgsylPyyx5gpeG+bD46zVTfmABqDjd2smlaLUSb8o8w3AUgwBpw0mo/5+Hs/F3A7ezWDbDb/w/QAhV"
+  },
+  "online": {
+    "username": "CodexSandboxOnline",
+    "password": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAgh7q04d8d0KR57BBvtq/PwQAAAACAAAAAAAQZgAAAAEAACAAAADMahUu5FLm8KFuxnfZUZGNMVsByAYP9Jt4/pwfYpKepwAAAAAOgAAAAAIAACAAAADcTs4xdTbXvEln9AP7zIocDwohliT0iqVzbmxZMXdCDyAAAACLfTyMim1/6mhnngvGWFpl3uiK0t9YgG4RI7SF+bBJB0AAAABM9GE+20V/D5GDNlVroIdGWZWgCeFwZgLc+tuUKSzoTWAPo1v3IbcJ0InPLkgR8io4JKiUO8s+vJPjgoOrD7ao"
+  }
+}

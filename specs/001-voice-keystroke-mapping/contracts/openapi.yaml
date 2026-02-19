@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: TableTalk Local Control Contract
+  version: 1.1.0
+  description: >-
+    Design contract for local voice/hum mapping behavior and control actions.
+    This is a specification artifact and does not require exposing a network service.
+servers:
+  - url: http://localhost/local-design
+paths:
+  /windows:
+    get:
+      summary: List detected poker table windows
+      operationId: listWindows
+      responses:
+        '200':
+          description: Window list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  windows:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TargetWindow'
+  /target-window:
+    put:
+      summary: Set selected target window
+      operationId: setTargetWindow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [window_id]
+              properties:
+                window_id:
+                  type: string
+      responses:
+        '200':
+          description: Target selected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListeningSession'
+        '404':
+          description: Window not found
+  /listening:
+    put:
+      summary: Pause or resume listening
+      operationId: updateListeningState
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [paused, listening]
+      responses:
+        '200':
+          description: Listening status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListeningSession'
+  /mappings/voice:
+    get:
+      summary: List voice mappings
+      operationId: listVoiceMappings
+      responses:
+        '200':
+          description: Voice mappings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mappings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ActionMapping'
+    put:
+      summary: Replace voice mappings
+      operationId: upsertVoiceMappings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mappings]
+              properties:
+                mappings:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ActionMapping'
+      responses:
+        '200':
+          description: Voice mappings updated
+  /mappings/hum:
+    put:
+      summary: Configure hum mapping
+      operationId: upsertHumMapping
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionMapping'
+      responses:
+        '200':
+          description: Hum mapping updated
+  /recognitions:
+    post:
+      summary: Submit finalized recognition event for evaluation and dispatch
+      operationId: processRecognitionEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecognitionEvent'
+      responses:
+        '200':
+          description: Dispatch attempt result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchEvent'
+components:
+  schemas:
+    TargetWindow:
+      type: object
+      required: [window_id, title, platform_key, is_selected, is_available]
+      properties:
+        window_id:
+          type: string
+        title:
+          type: string
+        platform_key:
+          type: string
+        is_selected:
+          type: boolean
+        is_available:
+          type: boolean
+    ActionMapping:
+      type: object
+      required: [id, trigger_type, trigger_value, action, keystroke, enabled]
+      properties:
+        id:
+          type: string
+        trigger_type:
+          type: string
+          enum: [voice, hum]
+        trigger_value:
+          type: string
+        action:
+          type: string
+        keystroke:
+          type: string
+        enabled:
+          type: boolean
+    ListeningSession:
+      type: object
+      required: [session_id, status]
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+          enum: [paused, listening]
+        selected_window_id:
+          type: string
+          nullable: true
+    RecognitionEvent:
+      type: object
+      required: [event_id, source, raw_input, confidence, timestamp]
+      properties:
+        event_id:
+          type: string
+        source:
+          type: string
+          enum: [voice, hum]
+        raw_input:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        matched_action:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+    DispatchEvent:
+      type: object
+      required: [dispatch_id, event_id, status, latency_ms]
+      properties:
+        dispatch_id:
+          type: string
+        event_id:
+          type: string
+        window_id:
+          type: string
+          nullable: true
+        keystroke:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [sent, ignored, failed]
+        reason:
+          type: string
+          nullable: true
+        latency_ms:
+          type: integer
+          minimum: 0

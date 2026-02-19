@@ -1,7 +1,7 @@
 {
   "platforms": {
     "ggpoker": {
-      "window_title_contains": ": Buy-in ",
+      "window_title_contains": "NLHA",
       "keybindings": {
         "fold": "f1",
         "call": "f2",
