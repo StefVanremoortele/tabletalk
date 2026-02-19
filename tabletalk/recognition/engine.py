@@ -47,6 +47,7 @@ class VoiceEngine:
         on_final: Callable[[dict], None] | None = None,
         on_hum: Callable[[dict], None] | None = None,
         on_audio_level: Callable[[dict], None] | None = None,
+        on_state_change: Callable[[dict], None] | None = None,
         sample_rate: int = 16000,
         settings: dict | None = None,
     ):
@@ -61,6 +62,7 @@ class VoiceEngine:
         self._on_final_result = on_final
         self._on_hum_event = on_hum
         self._on_audio_level = on_audio_level
+        self._on_state_change = on_state_change
         self.sample_rate = sample_rate
         blocksize = int(rec_cfg.get("blocksize_samples", 1600))
         self._blocksize_samples = blocksize if blocksize > 0 else 1600
@@ -394,6 +396,8 @@ class VoiceEngine:
     def pause(self):
         """Pause recognition and command emission."""
         self._paused = True
+        if self._on_state_change:
+            self._on_state_change({"status": "paused", "timestamp": time.time()})
         self._recognizer.Reset()
         self._preprocessor.reset()
         if self._hum_detector is not None:
@@ -405,6 +409,8 @@ class VoiceEngine:
     def resume(self):
         """Resume recognition and command emission."""
         self._paused = False
+        if self._on_state_change:
+            self._on_state_change({"status": "listening", "timestamp": time.time()})
 
     def is_paused(self) -> bool:
         return self._paused

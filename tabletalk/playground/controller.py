@@ -209,6 +209,8 @@ class PlaygroundController:
         conf_label = "n/a" if conf is None else f"{conf:.2f}"
         suffix = f" match={action}" if action else ""
         self._log(f"[final] {text} conf={conf_label}{suffix}")
+        if not action:
+            self._log("[ignored] final recognition did not match any mapped action")
 
     def _on_hum(self, event: dict) -> None:
         action = event.get("action", "next")

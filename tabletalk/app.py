@@ -36,7 +36,16 @@ def run_main(config_path: str) -> None:
     config = load_config(config_path)
     print_banner(config)
 
-    router = CommandRouter(config)
+    def _on_dispatch_feedback(event: dict) -> None:
+        status = event.get("status", "unknown")
+        action = event.get("action", "")
+        reason = event.get("reason")
+        if status == "sent":
+            print(f"  [feedback] action={action} status=sent latency_ms={event.get('latency_ms', 0)}")
+        else:
+            print(f"  [feedback] action={action} status={status} reason={reason}")
+
+    router = CommandRouter(config, on_feedback=_on_dispatch_feedback)
     settings = config.get("settings", {})
 
     engine = VoiceEngine(
@@ -51,4 +60,5 @@ def run_main(config_path: str) -> None:
         engine.start()
     except KeyboardInterrupt:
         print("\n\nShutting down TableNinja. Good luck at the tables!")
+        router.set_paused(True)
         engine.stop()

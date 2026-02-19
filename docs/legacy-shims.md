@@ -1,24 +1,20 @@
 # Legacy Shims
 
-These root-level modules are compatibility shims that re-export the new package layout.
+Root-level shim modules from the refactor have been removed.
 
-Remove these files once all imports use the `tabletalk.*` package paths:
+Current status:
 
-- audio_preprocessor.py
-- hum_detector.py
-- voice_engine.py
-- command_router.py
-- key_sender.py
-- window_detector.py
-- playground.py
-- playground_config.py
+- `audio_preprocessor.py`: removed
+- `hum_detector.py`: removed
+- `voice_engine.py`: removed
+- `command_router.py`: removed
+- `key_sender.py`: removed
+- `window_detector.py`: removed
+- `playground.py`: removed
+- `playground_config.py`: removed
 
-Recommended cleanup steps:
+Verification workflow:
 
-1. Search for old imports:
-   - `from voice_engine import ...`
-   - `from hum_detector import ...`
-   - `import command_router`
-2. Replace with `tabletalk.*` equivalents.
-3. Run a quick smoke test (`python main.py` and `python main.py --playground`).
-4. Delete the shim files above.
+1. Run `scripts/find_legacy_imports.ps1` and confirm no legacy imports are reported.
+2. Run `pytest` and `ruff check .`.
+3. Run smoke tests (`python main.py`, `python main.py --playground`).

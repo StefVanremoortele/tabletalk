@@ -1,106 +1,118 @@
 ---
 
-description: "Task list for Project Structure Refactor"
+description: "Task list for Voice Keystroke Mapping and legacy shim cleanup"
 ---
 
-# Tasks: Project Structure Refactor
+# Tasks: Voice Keystroke Mapping
 
-**Input**: Design documents from `/specs/001-voice-keystroke-mapping/`
-**Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
+**Input**: Design documents from `C:\Users\clydez\source\repos\tabletalk\specs\001-voice-keystroke-mapping\`  
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/openapi.yaml, quickstart.md
 
-**Tests**: No explicit test-first requirement in spec; tests are optional and omitted for this plan.
+**Tests**: Include story-level contract/integration tests because spec defines mandatory independent test criteria for each user story.
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
-
-## Format: `[ID] [P?] [Story] Description`
-
-- **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
-- Include exact file paths in descriptions
+**Organization**: Tasks are grouped by user story so each story can be implemented and validated independently.
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: Prepare test scaffolding and cleanup tracking inputs.
 
-- [x] T001 Create package directories and __init__.py files under C:\Users\clydez\source\repos\tabletalk\tabletalk\ (see plan structure)
-- [x] T002 Add a thin application entrypoint in C:\Users\clydez\source\repos\tabletalk\tabletalk\app.py that wires config loading and CLI dispatch
-- [x] T003 Add CLI module for runtime/playground selection in C:\Users\clydez\source\repos\tabletalk\tabletalk\cli.py
+- [X] T001 Create contract test package marker in `C:\Users\clydez\source\repos\tabletalk\tests\contract\__init__.py`
+- [X] T002 Create integration test package marker in `C:\Users\clydez\source\repos\tabletalk\tests\integration\__init__.py`
+- [X] T003 [P] Add cleanup tracking checklist in `C:\Users\clydez\source\repos\tabletalk\specs\001-voice-keystroke-mapping\legacy-shim-cleanup.md`
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
+**Purpose**: Core behavior and validation primitives required by all stories.
 
-- [x] T004 Move and adapt config loading into C:\Users\clydez\source\repos\tabletalk\tabletalk\config\loader.py
-- [x] T005 Move and adapt audio preprocessing into C:\Users\clydez\source\repos\tabletalk\tabletalk\audio\preprocessor.py
-- [x] T006 Move and adapt recognition engine into C:\Users\clydez\source\repos\tabletalk\tabletalk\recognition\engine.py
-- [x] T007 Move and adapt hum detection into C:\Users\clydez\source\repos\tabletalk\tabletalk\recognition\hum_detector.py
-- [x] T008 Move and adapt routing modules into C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py
-- [x] T009 [P] Move key sender into C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\key_sender.py
-- [x] T010 [P] Move window detection into C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\window_detector.py
-- [x] T011 Update imports across moved modules to the new package paths (tabletalk.*) in all moved files
+- [X] T004 Implement legacy import audit script in `C:\Users\clydez\source\repos\tabletalk\scripts\find_legacy_imports.ps1`
+- [X] T005 [P] Add shared test fixtures for config/session setup in `C:\Users\clydez\source\repos\tabletalk\tests\conftest.py`
+- [X] T006 [P] Add test helper for dispatch capture in `C:\Users\clydez\source\repos\tabletalk\tests\helpers\fake_dispatch.py`
+- [X] T007 Implement strict config schema validation for mappings and hum settings in `C:\Users\clydez\source\repos\tabletalk\tabletalk\config\loader.py`
+- [X] T008 Implement selected-window availability guard before dispatch in `C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py`
+- [X] T009 Implement structured command feedback emission hook in `C:\Users\clydez\source\repos\tabletalk\tabletalk\app.py`
 
-**Checkpoint**: Foundation ready - user story implementation can now begin in parallel
+**Checkpoint**: Foundation complete, user stories can proceed.
 
 ---
 
-## Phase 3: User Story 1 - Voice/Hum Triggers Table Actions (Priority: P1) ?? MVP
+## Phase 3: User Story 1 - Voice/Hum Triggers Table Actions (Priority: P1)
 
-**Goal**: Keep voice/hum recognition and routing behavior intact after refactor.
+**Goal**: Mapped voice and hum inputs trigger intended keystrokes on selected table.
 
-**Independent Test**: Run the app and verify mapped voice commands and hums still trigger the intended actions.
+**Independent Test**: Speak mapped phrase or mapped hum and verify selected target window receives intended keystroke.
+
+### Tests for User Story 1
+
+- [X] T010 [P] [US1] Add contract test for `/recognitions` dispatch response in `C:\Users\clydez\source\repos\tabletalk\tests\contract\test_recognitions_contract.py`
+- [X] T011 [P] [US1] Add integration test for mapped voice command dispatch in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_us1_voice_dispatch.py`
+- [X] T012 [P] [US1] Add integration test for mapped hum dispatch in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_us1_hum_dispatch.py`
 
 ### Implementation for User Story 1
 
-- [x] T012 [US1] Update main runtime flow to use package entrypoint in C:\Users\clydez\source\repos\tabletalk\main.py
-- [x] T013 [US1] Rewire command routing imports and usage in C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py
-- [x] T014 [US1] Update recognition engine wiring to new config loader in C:\Users\clydez\source\repos\tabletalk\tabletalk\recognition\engine.py
-- [x] T015 [US1] Update existing tests to new module paths in C:\Users\clydez\source\repos\tabletalk\tests\test_voice_engine.py
+- [X] T013 [US1] Implement voice phrase to action matching pipeline in `C:\Users\clydez\source\repos\tabletalk\tabletalk\recognition\engine.py`
+- [X] T014 [US1] Implement hum trigger evaluation and action handoff in `C:\Users\clydez\source\repos\tabletalk\tabletalk\recognition\hum_detector.py`
+- [X] T015 [US1] Implement dispatch result with latency measurement in `C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py`
+- [X] T016 [US1] Surface recognized-command feedback in runtime output in `C:\Users\clydez\source\repos\tabletalk\tabletalk\app.py`
 
-**Checkpoint**: User Story 1 complete and independently testable
+**Checkpoint**: US1 is independently functional and testable.
 
 ---
 
 ## Phase 4: User Story 2 - Configure Mappings and Target Table (Priority: P2)
 
-**Goal**: Preserve configuration behavior (voice commands and platform mappings) with new structure.
+**Goal**: User can configure mappings and select target table, and routing respects selection.
 
-**Independent Test**: Change config.json values and verify behavior reflects changes when the app is run.
+**Independent Test**: Update mappings and selected window, then verify commands route only to that window.
+
+### Tests for User Story 2
+
+- [X] T017 [P] [US2] Add contract test for `/windows` and `/target-window` semantics in `C:\Users\clydez\source\repos\tabletalk\tests\contract\test_target_window_contract.py`
+- [X] T018 [P] [US2] Add integration test for mapping persistence in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_us2_mapping_persistence.py`
+- [X] T019 [P] [US2] Add integration test for selected-window-only routing in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_us2_selected_window_routing.py`
 
 ### Implementation for User Story 2
 
-- [x] T016 [US2] Ensure config loader preserves current schema and paths in C:\Users\clydez\source\repos\tabletalk\tabletalk\config\loader.py
-- [x] T017 [US2] Update any configuration references in runtime/playground wiring to use loader outputs in C:\Users\clydez\source\repos\tabletalk\tabletalk\app.py
+- [X] T020 [US2] Implement mapping persistence and normalization updates in `C:\Users\clydez\source\repos\tabletalk\tabletalk\config\loader.py`
+- [X] T021 [US2] Implement target window selection lifecycle handling in `C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\window_detector.py`
+- [X] T022 [US2] Enforce command routing exclusively to selected target in `C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py`
+- [X] T023 [US2] Document mapping and target-window configuration workflow in `C:\Users\clydez\source\repos\tabletalk\README.md`
 
-**Checkpoint**: User Story 2 complete and independently testable
+**Checkpoint**: US2 is independently functional and testable.
 
 ---
 
 ## Phase 5: User Story 3 - Prevent Unintended Actions (Priority: P3)
 
-**Goal**: Preserve pause/resume behavior and safe routing in playground after refactor.
+**Goal**: Paused listening and unmapped/noise input never trigger keystrokes.
 
-**Independent Test**: Run playground, pause listening, verify no actions occur, then resume and verify detection resumes.
+**Independent Test**: Pause listening then verify no dispatch, resume and verify mapped input works; verify unmapped input is ignored.
+
+### Tests for User Story 3
+
+- [X] T024 [P] [US3] Add contract test for `/listening` pause/resume behavior in `C:\Users\clydez\source\repos\tabletalk\tests\contract\test_listening_contract.py`
+- [X] T025 [P] [US3] Add integration test for pause suppressing dispatch in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_us3_pause_suppression.py`
+- [X] T026 [P] [US3] Add integration test for unmapped input ignore behavior in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_us3_unmapped_ignore.py`
 
 ### Implementation for User Story 3
 
-- [x] T018 [US3] Move playground controller into C:\Users\clydez\source\repos\tabletalk\tabletalk\playground\controller.py
-- [x] T019 [US3] Move playground config helpers into C:\Users\clydez\source\repos\tabletalk\tabletalk\playground\config.py
-- [x] T020 [US3] Update playground imports to new package structure in C:\Users\clydez\source\repos\tabletalk\tabletalk\cli.py
-- [x] T021 [US3] Ensure safe/no-op routing is preserved in C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py
+- [X] T027 [US3] Implement listening state transitions for pause/resume in `C:\Users\clydez\source\repos\tabletalk\tabletalk\recognition\engine.py`
+- [X] T028 [US3] Implement ignored-event path for unmapped recognition results in `C:\Users\clydez\source\repos\tabletalk\tabletalk\routing\command_router.py`
+- [X] T029 [US3] Add pause/resume and ignored-input feedback in `C:\Users\clydez\source\repos\tabletalk\tabletalk\playground\controller.py`
 
-**Checkpoint**: User Story 3 complete and independently testable
+**Checkpoint**: US3 is independently functional and testable.
 
 ---
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-**Purpose**: Improvements that affect multiple user stories
+**Purpose**: Complete cleanup and full regression validation.
 
-- [x] T022 [P] Remove or deprecate old root-level modules after moves (audio_preprocessor.py, voice_engine.py, etc.) in C:\Users\clydez\source\repos\tabletalk\
-- [x] T023 [P] Update README import/entrypoint references for new structure in C:\Users\clydez\source\repos\tabletalk\README.md
-- [x] T024 [P] Validate quickstart after refactor in C:\Users\clydez\source\repos\tabletalk\specs\001-voice-keystroke-mapping\quickstart.md
+- [X] T030 [P] Remove legacy shim modules `C:\Users\clydez\source\repos\tabletalk\audio_preprocessor.py`, `C:\Users\clydez\source\repos\tabletalk\command_router.py`, `C:\Users\clydez\source\repos\tabletalk\hum_detector.py`, `C:\Users\clydez\source\repos\tabletalk\key_sender.py`, `C:\Users\clydez\source\repos\tabletalk\playground.py`, `C:\Users\clydez\source\repos\tabletalk\playground_config.py`, `C:\Users\clydez\source\repos\tabletalk\voice_engine.py`, `C:\Users\clydez\source\repos\tabletalk\window_detector.py`
+- [X] T031 [P] Update shim cleanup guidance after deletion in `C:\Users\clydez\source\repos\tabletalk\docs\legacy-shims.md`
+- [X] T032 [P] Add regression test ensuring no legacy root imports remain in `C:\Users\clydez\source\repos\tabletalk\tests\integration\test_no_legacy_imports.py`
+- [X] T033 Run validation commands and capture results in `C:\Users\clydez\source\repos\tabletalk\specs\001-voice-keystroke-mapping\quickstart.md`
 
 ---
 
@@ -108,63 +120,56 @@ description: "Task list for Project Structure Refactor"
 
 ### Phase Dependencies
 
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3+)**: All depend on Foundational phase completion
-  - User stories can then proceed in parallel (if staffed)
-  - Or sequentially in priority order (P1 ? P2 ? P3)
-- **Polish (Final Phase)**: Depends on all desired user stories being complete
+- Phase 1 -> Phase 2 -> Phase 3/4/5 -> Phase 6
+- Phase 2 blocks all user stories.
+- After Phase 2, US1, US2, and US3 can run in parallel, but recommended order is P1 -> P2 -> P3.
 
 ### User Story Dependencies
 
-- **User Story 1 (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
-- **User Story 2 (P2)**: Can start after Foundational (Phase 2) - Depends on config loader in Phase 2
-- **User Story 3 (P3)**: Can start after Foundational (Phase 2) - Depends on routing and recognition modules in Phase 2
+- US1: Depends only on Phase 2.
+- US2: Depends only on Phase 2.
+- US3: Depends only on Phase 2.
 
-### Within Each User Story
+### Dependency Graph
 
-- Move/rename modules before updating imports
-- Update tests after module paths change
-- Validate runtime entrypoints after wiring changes
-
-### Parallel Opportunities
-
-- Phase 2: T009 and T010 can run in parallel
-- Phase 6: T022, T023, and T024 can run in parallel
+- Foundational: T001-T009
+- US1: T010-T016
+- US2: T017-T023
+- US3: T024-T029
+- Polish: T030-T033
 
 ---
 
-## Parallel Example: User Story 1
+## Parallel Execution Examples
 
-```bash
-Task: "Update main runtime flow to use package entrypoint in C:\\Users\\clydez\\source\\repos\\tabletalk\\main.py"
-Task: "Update recognition engine wiring to new config loader in C:\\Users\\clydez\\source\\repos\\tabletalk\\tabletalk\\recognition\\engine.py"
-```
+### User Story 1
+
+- Run in parallel: T010, T011, T012
+- Run in parallel after tests are in place: T013, T014
+
+### User Story 2
+
+- Run in parallel: T017, T018, T019
+- Run in parallel after tests are in place: T020, T021
+
+### User Story 3
+
+- Run in parallel: T024, T025, T026
+- Run in parallel after tests are in place: T027, T029
 
 ---
 
 ## Implementation Strategy
 
-### MVP First (User Story 1 Only)
+### MVP First (User Story 1)
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational
-3. Complete Phase 3: User Story 1
-4. **STOP and VALIDATE**: Test User Story 1 independently
+1. Complete Phase 1 and Phase 2.
+2. Complete US1 tasks (T010-T016).
+3. Validate US1 independent test criteria before starting US2/US3.
 
 ### Incremental Delivery
 
-1. Complete Setup + Foundational ? Foundation ready
-2. Add User Story 1 ? Test independently ? MVP
-3. Add User Story 2 ? Test independently
-4. Add User Story 3 ? Test independently
-5. Apply Polish items
-
----
-
-## Notes
-
-- [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
-- Avoid vague tasks and cross-story dependencies that break independence
+1. Deliver US1 (core hands-free triggering).
+2. Deliver US2 (configuration and table targeting).
+3. Deliver US3 (safety and unintended-action prevention).
+4. Finish polish tasks for shim cleanup and regression validation.

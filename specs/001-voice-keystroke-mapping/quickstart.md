@@ -60,3 +60,11 @@ python main.py --playground
 ## Cleanup Step
 
 After migration verification passes, delete root shim modules documented in `C:\Users\clydez\source\repos\tabletalk\docs\legacy-shims.md`.
+
+## Validation Results (2026-02-19)
+
+- `scripts/find_legacy_imports.ps1`: PASS (`No legacy imports found.`)
+- `pytest -q`: PASS (`18 passed`)
+- `ruff check .`: BLOCKED (`ruff` command not installed in current environment)
+- `python main.py`: PARTIAL (startup successful, microphone open failed with PortAudio host error -9999)
+- `python main.py --playground`: PARTIAL (playground booted, microphone open failed with PortAudio host error -9999)

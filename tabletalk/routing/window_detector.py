@@ -65,3 +65,31 @@ def find_window_by_title(title_contains: str) -> int | None:
 
     user32.EnumWindows(enum_callback, 0)
     return result[0] if result else None
+
+
+def is_window_available(hwnd: int | None) -> bool:
+    """Check whether a window handle is still valid."""
+    if hwnd is None:
+        return False
+    return bool(user32.IsWindow(hwnd))
+
+
+def list_detected_windows(platforms: dict) -> list[dict]:
+    """Return one detected window candidate per configured platform."""
+    detected: list[dict] = []
+    for platform_key, platform_cfg in platforms.items():
+        title_contains = platform_cfg.get("window_title_contains", "")
+        if not title_contains:
+            continue
+        hwnd = find_window_by_title(title_contains)
+        if hwnd is None:
+            continue
+        detected.append(
+            {
+                "window_id": str(hwnd),
+                "title_contains": title_contains,
+                "platform_key": platform_key,
+                "is_available": is_window_available(hwnd),
+            }
+        )
+    return detected
